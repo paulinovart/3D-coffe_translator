@@ -1,21 +1,27 @@
 import * as THREE from "three";
 
-import * as CANNON from "https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/+esm"
+import * as CANNON from "https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/+esm";
 
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { HDRLoader } from 'three/addons/loaders/HDRLoader.js';
+import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
+import { TextGeometry } from "three/addons/geometries/TextGeometry.js";
+import { FontLoader } from 'three/addons/loaders/FontLoader.js';
 
+import { Vector3 } from "three";
 
-
-let craftBag1,craftBag2, craftBag3;
-let coffeBean;
+let craftBag1, craftBag2, craftBag3, craftBag4, craftBag5, craftBag6;
+let coffeBean, panneau;
+let britishTeaClickable, indianCoffeClickable,frenchChocolateClickable,norwegianLatteClickable,mexicanExpressoClickable, italianRistrettoClickable;
+let coffeRecepies=[];
 let coffeBeanBodies = [];
 let coffeBeanMeshes = [];
 let craftBags = [];
 let currentStep = 1;
-let selectedCraftBag
+let selectedCraftBag;
+let craftBagNewPos = new Vector3(0, 0, 0);
+const testTextLog = document.getElementById("log");
 
 const scene = new THREE.Scene(); // scene : comme le viewport ds blender
 const viewport = {
@@ -31,16 +37,16 @@ CAMERA
  */
 
 const camera = new THREE.PerspectiveCamera(
-    55, // field of view (fov) ==> focale de la camera
-    viewport.width / viewport.height, // aspect ratio ()
-    0.2, // plan de clip proche (near)  ==> à quel point on voit loin ou proche dans une scene
-    1000 // plan de clip loin(far)
-  );
-  camera.position.set(2,0,0)
+  55, // field of view (fov) ==> focale de la camera
+  viewport.width / viewport.height, // aspect ratio ()
+  0.2, // plan de clip proche (near)  ==> à quel point on voit loin ou proche dans une scene
+  1000 // plan de clip loin(far)
+);
+camera.position.set(2, 0, 0);
 
-scene.add(camera)
+scene.add(camera);
 
-  /*
+/*
 -------------------------------------------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------------------------------------------
 LUMIERE
@@ -69,10 +75,6 @@ renderer.setSize(viewport.width, viewport.height); // taille du rendu, attention
 
 document.body.appendChild(renderer.domElement); // ça crée un Canvas
 
-
-
-
-
 /*
 -------------------------------------------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------------------------------------------
@@ -81,17 +83,15 @@ CONTROLS ET HELPERS
 -------------------------------------------------------------------------------------------------------------------------
  */
 
-const controls = new OrbitControls(camera, renderer.domElement)
+const controls = new OrbitControls(camera, renderer.domElement);
 controls.enablePan;
 //controls.cursorStyle = "grab";
 //controls.autoRotate = true;
 controls.autoRotateSpeed = true;
 controls.enableDamping = true;
 
-
-
-const axesHelper = new THREE.AxesHelper( 5 );
-scene.add( axesHelper );
+const axesHelper = new THREE.AxesHelper(5);
+scene.add(axesHelper);
 
 /*
 -------------------------------------------------------------------------------------------------------------------------
@@ -110,7 +110,7 @@ RESIZE
 -------------------------------------------------------------------------------------------------------------------------
  */
 
-//camera.position.z = 0.7; 
+//camera.position.z = 0.7;
 //camera.position.y = 0.5;
 
 window.onresize = () => {
@@ -131,16 +131,26 @@ OBJECTS 3D
 -------------------------------------------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------------------------------------------
  */
-const planeMaterial = new THREE.MeshBasicMaterial( { color: 0x654321, side: THREE.DoubleSide } );
-const planeGeometry = new THREE.PlaneGeometry(2,2)
+const planeMaterial = new THREE.MeshBasicMaterial({
+  color: 0x654321,
+  side: THREE.DoubleSide,
+});
+const planeGeometry = new THREE.PlaneGeometry(2, 2);
 
-const testPlane = new THREE.Mesh(planeGeometry, planeMaterial)
-testPlane.rotateX (Math.PI/2)
-scene.add(testPlane)
+const testPlane = new THREE.Mesh(planeGeometry, planeMaterial);
+testPlane.rotateX(Math.PI / 2);
+scene.add(testPlane);
 
+function setCurrentBagPos(hovered, craftBag) {
+  // console.log(craftBag.children[0].userData.endPos, craftBag.position)
+  // console.log("cb", typeof currentBag.userData.endPos, typeof currentBag.position)
+  console.log(craftBag);
 
+  if (craftBag === hovered) return craftBag.userData.endPos;
+  else return craftBag.userData.initPos;
 
-
+  // return (craftBag === hovered ? craftBag.userData.endPos : craftBag.userData.initPos);
+}
 
 /*
 -------------------------------------------------------------------------------------------------------------------------
@@ -152,51 +162,135 @@ CHARGEMENT MODELES SAC CRAFT 3D
 
 const dracoloader = new DRACOLoader(manager);
 dracoloader.setDecoderPath(
-    "https://www.gstatic.com/draco/versioned/decoders/1.5.6/"
+  "https://www.gstatic.com/draco/versioned/decoders/1.5.6/"
 );
-
 
 const loader = new GLTFLoader(manager);
 loader.setDRACOLoader(dracoloader);
 //sac de café n°1
 loader.load("/models/sac_cafe_craft.glb", (gltf) => {
-    craftBag1 = gltf.scene;
-    craftBag1.name = 'craft-bag-1';
-    scene.add(craftBag1); 
-    craftBags.push(craftBag1);
-    renderer.render(scene, camera);
-})
+  craftBag1 = gltf.scene;
+  craftBag1.name = "craft-bag-1";
+  scene.add(craftBag1);
+  craftBags.push(craftBag1);
+  renderer.render(scene, camera);
+});
 
 //sac de café n°2
 
 loader.load("/models/sac_cafe_craft.glb", (gltf) => {
-    craftBag2 = gltf.scene;
-    craftBag2.name = 'craft-bag-2';
-    scene.add(craftBag2);
-    craftBags.push(craftBag2);
-    renderer.render(scene, camera);
-    
-})
+  craftBag2 = gltf.scene;
+  craftBag2.name = "craft-bag-2";
+  scene.add(craftBag2);
+  craftBags.push(craftBag2);
+  renderer.render(scene, camera);
+});
 //sac de café n°3
 loader.load("/models/sac_cafe_craft.glb", (gltf) => {
-    craftBag3 = gltf.scene;
-    craftBag3.name = 'craft-bag-3';
-    scene.add(craftBag3);
-    craftBags.push(craftBag3);
-    renderer.render(scene, camera);
-    
-})
+  craftBag3 = gltf.scene;
+  craftBag3.name = "craft-bag-3";
+  scene.add(craftBag3);
+  craftBags.push(craftBag3);
+  renderer.render(scene, camera);
+});
 
+//sac de café n°4
+loader.load("/models/sac_cafe_craft.glb", (gltf) => {
+  craftBag4 = gltf.scene;
+  craftBag4.name = "craft-bag-4";
+  scene.add(craftBag4);
+  craftBags.push(craftBag4);
+  renderer.render(scene, camera);
+});
+
+//sac de café n°5
+loader.load("/models/sac_cafe_craft.glb", (gltf) => {
+  craftBag5 = gltf.scene;
+  craftBag5.name = "craft-bag-5";
+  scene.add(craftBag5);
+  craftBags.push(craftBag5);
+  renderer.render(scene, camera);
+});
+
+//sac de café n°6
+loader.load("/models/sac_cafe_craft.glb", (gltf) => {
+  craftBag6 = gltf.scene;
+  craftBag6.name = "craft-bag-6";
+  scene.add(craftBag6);
+  craftBags.push(craftBag6);
+  renderer.render(scene, camera);
+});
 
 // pour regler les positions de base apres le load des modeles
 
 manager.onLoad = () => {
-    craftBag1.position.set(0,0,0);
-    craftBag2.position.set(0,0,0.3);
-    craftBag3.position.set(0,0,0.6);
-    console.log(craftBags)
-    
+  craftBag1.position.set(0, 0, 0);
+  craftBag2.position.set(0, 0, 0.3);
+  craftBag3.position.set(0, 0, 0.6);
+  craftBag4.position.set(0, 0.5, 0);
+  craftBag5.position.set(0, 0.5, 0.3);
+  craftBag6.position.set(0, 0.5, 0.6);
+
+  for (const craftBag of craftBags) {
+    craftBag.userData.initPos = craftBag.position.clone();
+
+    craftBag.userData.endPos = setCraftBagEndPos(craftBag);
+  }
 };
+/*
+-------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------
+CHARGEMENT MODELE PANNEAU ET RECUP DES NOMS
+-------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------
+*/
+
+loader.load("/models/panneau.glb",(gltf) =>{
+  panneau = gltf.scene;
+  scene.add(panneau);
+  panneau.position.set(0,0,-1)
+
+  renderer.render(scene, camera);
+
+
+
+//recuperer les elements de la scene
+  panneau.traverse((child) => {
+    coffeRecepies.push(child);
+
+    if (child.name === "INDIAN_TEXT") {
+      indianCoffeClickable = child;
+    }
+
+    if (child.name === "BRITISH_TEXT") {
+      britishTeaClickable = child;
+    }
+
+    if (child.name === "FRENCH_TEXT") {
+      frenchChocolateClickable = child;
+    }
+
+    if (child.name === "MEXICAN_TEXT") {
+      mexicanExpressoClickable = child;
+    }
+
+    if (child.name === "ITALIAN_TEXT") {
+     italianRistrettoClickable = child;
+    }
+
+    if (child.name === "NORWEGIAN_TEXT") {
+      norwegianLatteClickable = child;
+    }
+
+  });
+console.log(coffeRecepies,"coffe recepies");
+
+
+
+
+})
+
+
 /*
 -------------------------------------------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------------------------------------------
@@ -205,20 +299,92 @@ CHARGEMENT MODELES GRAIN CAFE
 -------------------------------------------------------------------------------------------------------------------------
 */
 
-loader.load("/models/coffee_bean_2.glb", (gltf) => {
-coffeBean = gltf.scene;
-})
+loader.load("/models/coffee_bean.glb", (gltf) => {
+  coffeBean = gltf.scene;
+});
 
-window.addEventListener("keydown",()=>{
-    if (currentStep !== 2) return;
-    console.log("key pressed")
-    console.log(coffeBeanMeshes)
-    scene.add(coffeBean);
-    coffeBean.position.set(1,1,0)
-    coffeBean.scale.set(0.2,0.2,0.2)
-    coffeBeanMeshes.push(coffeBean)
+/*
+-------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------
+TEXTE SUR LE POSTIT
+-------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------
+*/
 
-})
+//
+
+//texte
+const postitTextCanvas = document.createElement("canvas");
+postitTextCanvas.width = 1020;
+postitTextCanvas.height = 250;
+
+const ctx = postitTextCanvas.getContext("2d");
+
+const textTexture = new THREE.CanvasTexture(postitTextCanvas);
+
+const textPlane = new THREE.Mesh(
+  new THREE.PlaneGeometry(1, 0.25),
+  new THREE.MeshBasicMaterial({
+    color: 0x000000,
+    map: textTexture,
+    transparent: true,
+    side: THREE.DoubleSide
+  })
+);
+
+scene.add(textPlane);
+textPlane.position.set(0.5, 0.5, 0);
+textPlane.rotateY(Math.PI/2)
+
+
+let typedText = "";
+
+function updateText() {
+  ctx.clearRect(0, 0, postitTextCanvas.width, postitTextCanvas.height);
+
+  ctx.fillStyle = "white";
+  ctx.font = "40px Arial";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+
+  ctx.fillText(
+    typedText,
+    postitTextCanvas.width / 2,
+    postitTextCanvas.height / 2
+  );
+
+  textTexture.needsUpdate = true;
+}
+
+
+
+window.addEventListener("keydown", (e) => {
+  if (currentStep !== 2) return;
+  console.log("key pressed");
+  console.log(coffeBeanMeshes);
+  scene.add(coffeBean);
+  coffeBean.position.set(1, 1, 0);
+  coffeBean.scale.set(0.2, 0.2, 0.2);
+  coffeBeanMeshes.push(coffeBean);
+  //testTextLog.textContent += ` ${e.key}`;
+  console.log(e.key);
+  typedText += e.key;
+  updateText();
+});
+
+// const fontLoader = new FontLoader();
+// const font = await fontLoader.loadAsync( 'fonts/helvetiker_regular.typeface.json' );
+// const fontGeometry = new TextGeometry( 'Hello three.js!', {
+// 	font: 'sans-serif',
+// 	size: 80,
+// 	depth: 5,
+// 	curveSegments: 12
+// } );
+
+// scene.add(fontGeometry)
+
+
+
 
 
 /*
@@ -230,40 +396,33 @@ AJOUT DE LA PHYSIQUE AVEC CANNON-ES
 */
 
 const world = new CANNON.World({
-    
-    gravity:new CANNON. Vec3(0,-9.81,0)
-    
-})
+  gravity: new CANNON.Vec3(0, -9.81, 0),
+});
 
-const groundPhysMat = new CANNON.Material()
+const groundPhysMat = new CANNON.Material();
 const groundBody = new CANNON.Body({
-    shape: new CANNON.Box(new CANNON.Vec3(10, 0.1, 10)),
-    //shape: new CANNON.Box (new CANNON.Vec3(10,10,.1)),
-    type: CANNON.Body.STATIC,
-    material:groundPhysMat
-})
+  shape: new CANNON.Box(new CANNON.Vec3(10, 0.1, 10)),
+  //shape: new CANNON.Box (new CANNON.Vec3(10,10,.1)),
+  type: CANNON.Body.STATIC,
+  material: groundPhysMat,
+});
 
-world.addBody(groundBody)
+world.addBody(groundBody);
 //groundBody.quaternion.setFromEuler(-Math.PI/2,0,0)
 
+const timeStep = 1 / 60;
 
-const timeStep =1/60;
-
-
-
-
-const coffeBeanPhysMat = new CANNON.Material()
+const coffeBeanPhysMat = new CANNON.Material();
 const coffeBeanBody = new CANNON.Body({
-    mass:10,
-    shape: new CANNON.Cylinder(1, 1, 1, 16),
+  mass: 10,
+  shape: new CANNON.Cylinder(1, 1, 1, 16),
 
-    position:new CANNON.Vec3(0,4,0),
-    material:coffeBeanPhysMat
-})
+  position: new CANNON.Vec3(0, 4, 0),
+  material: coffeBeanPhysMat,
+});
 
-world.addBody(coffeBeanBody)
-coffeBeanBodies.push(coffeBeanBody)
-
+world.addBody(coffeBeanBody);
+coffeBeanBodies.push(coffeBeanBody);
 
 /*
 -------------------------------------------------------------------------------------------------------------------------
@@ -280,7 +439,6 @@ let hovered = null;
 window.addEventListener("pointermove", (event) => {
   mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
   mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
-
 });
 /*
 -------------------------------------------------------------------------------------------------------------------------
@@ -290,25 +448,22 @@ ETAPE 1 ==> selection
 -------------------------------------------------------------------------------------------------------------------------
  */
 
-
 window.addEventListener("click", () => {
+  if (currentStep !== 1) return; // ==> si l'etape n'est pas 1, arrete la fonction
 
-    if (currentStep !== 1) return; // ==> si l'etape n'est pas 1, arrete la fonction 
-  
-    raycaster.setFromCamera(mouse, camera);
-  
-    const hits = raycaster.intersectObjects(craftBags, true);
-    if (hits.length > 0) {
-      const selectedCraftBag = hits[0].object;
-  
-      console.log("sac selectionné :", selectedCraftBag);
-      console.log(currentStep);
-  
-      changeStep();
-    }
-  });
+  raycaster.setFromCamera(mouse, camera);
 
+  const hits = raycaster.intersectObjects(craftBags, true);
+  if (hits.length > 0) {
+    const selectedCraftBag = hits[0].object;
 
+    console.log("sac selectionné :", selectedCraftBag);
+    //selectedCraftBag.position.set(selectedCraftBag.userData.endPos)
+    console.log(currentStep);
+
+    changeStep();
+  }
+});
 
 /*
 -------------------------------------------------------------------------------------------------------------------------
@@ -318,27 +473,24 @@ FONCTION CHANGEMENT ETAPES
 -------------------------------------------------------------------------------------------------------------------------
  */
 
+function changeStep() {
+  currentStep += 1;
 
+  // switch (newStep) {
 
-  function changeStep() {
+  //   case 2:
+  //     afficherFenetre();
+  //     break;
 
-   currentStep += 1; 
-  
-    // switch (newStep) {
-  
-    //   case 2:
-    //     afficherFenetre();
-    //     break;
-  
-    //   case 3:
-    //     lancerAnimation();
-    //     break;
-  
-    //   case 4:
-    //     console.log("Fin du jeu !");
-    //     break;
-    // }
-  }
+  //   case 3:
+  //     lancerAnimation();
+  //     break;
+
+  //   case 4:
+  //     console.log("Fin du jeu !");
+  //     break;
+  // }
+}
 
 /*
 -------------------------------------------------------------------------------------------------------------------------
@@ -348,42 +500,70 @@ ANIMATE
 -------------------------------------------------------------------------------------------------------------------------
  */
 
-function animate(time) {
-    //rendu à chaque frame du canvas
+function setCraftBagEndPos(craftBag) {
+  return new Vector3(
+    craftBag.position.x,
+    craftBag.position.y + 0.1,
+    craftBag.position.z
+  );
+}
 
-// pour la physique
+function getCraftBag(object) {
 
-world.step(timeStep)
-
-    for (let i = 0; i < coffeBeanBodies.length; i++) {
-      // coffeBeanMeshes[i].position.copy(coffeBeanBodies[i].position);
-       //coffeBeanMeshes[i].quaternion.copy(coffeBeanBodies[i].quaternion);
-    }
-
-
-
-
-    raycaster.setFromCamera(mouse, camera)
-    const hits = raycaster.intersectObjects(craftBags)
-    hovered = hits.length > 0 ? hits[0].object : null;
-    
-    for (const craftBag of craftBags){
-
-       const targetY = craftBag.children[0] === hovered ? 0.1 : 0;
-       craftBag.position.y = THREE.MathUtils.lerp(craftBag.position.y, targetY, 0.15);
-    
-
-    }
-
-    controls.update();
-  
-
-    renderer.render(scene, camera);
+  while (object && !craftBags.includes(object)) {
+    object = object.parent;
   }
-  
-  //RENDERER
-  
-  renderer.setAnimationLoop(animate);
-  
+
+  return object;
+}
+
+function animate(time) {
+
+  world.step(timeStep);
+
+  raycaster.setFromCamera(mouse, camera);
+
+  const hits = raycaster.intersectObjects(craftBags, true);
+
+  hovered = hits.length > 0
+    ? getCraftBag(hits[0].object)
+    : null;
+
+    for (const craftBag of craftBags) {
+
+      if (!craftBag.userData.initPos || !craftBag.userData.endPos) {
+        continue;
+      }
+    
+      const target = hovered === craftBag
+        ? craftBag.userData.endPos
+        : craftBag.userData.initPos;
+    
+      craftBag.position.lerp(target, 0.25);
+    
+    }
+
+
+
+// ------- LES GRAINS DE CAFÉ QUI TOMBENT À LEUR APPARITION ------------- Attzention, si je peux, changer avec de la physique
+
+    if (currentStep === 2) {
+      for (let i = 0; i < coffeBeanBodies.length; i++) {
+        if (currentStep !== 2) return;
+        coffeBeanMeshes[i].position.y = THREE.MathUtils.lerp( coffeBeanMeshes[i].position.y, 0, 0.06);
+
+        //coffeBeanMeshes[i].position.copy(coffeBeanBodies[i].position);
+        //  coffeBeanMeshes[i].quaternion.copy(coffeBeanBodies[i].quaternion);
+      }
+    }
+
+  controls.update();
+
   renderer.render(scene, camera);
-  
+}
+
+//RENDERER
+
+renderer.setAnimationLoop(animate);
+
+renderer.render(scene, camera);
