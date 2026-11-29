@@ -1,14 +1,11 @@
 import * as THREE from "three";
-
 import * as CANNON from "https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/+esm";
-
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
 import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { TextGeometry } from "three/addons/geometries/TextGeometry.js";
 import { FontLoader } from 'three/addons/loaders/FontLoader.js';
-
 import { Vector3 } from "three";
 
 let craftBag1, craftBag2, craftBag3, craftBag4, craftBag5, craftBag6;
@@ -22,7 +19,6 @@ let currentStep = 1;
 let selectedCraftBag;
 let craftBagNewPos = new Vector3(0, 0, 0);
 const testTextLog = document.getElementById("log");
-
 const scene = new THREE.Scene(); // scene : comme le viewport ds blender
 const viewport = {
   width: window.innerWidth,
@@ -43,7 +39,6 @@ const camera = new THREE.PerspectiveCamera(
   1000 // plan de clip loin(far)
 );
 camera.position.set(2, 0, 0);
-
 scene.add(camera);
 
 /*
@@ -72,7 +67,6 @@ RENDERER
 
 const renderer = new THREE.WebGLRenderer(); // rendre ce que voit la camera
 renderer.setSize(viewport.width, viewport.height); // taille du rendu, attention, ça doit etre coherent avec l'aspect ratio
-
 document.body.appendChild(renderer.domElement); // ça crée un Canvas
 
 /*
@@ -89,7 +83,6 @@ controls.enablePan;
 //controls.autoRotate = true;
 controls.autoRotateSpeed = true;
 controls.enableDamping = true;
-
 const axesHelper = new THREE.AxesHelper(5);
 scene.add(axesHelper);
 
@@ -118,9 +111,7 @@ window.onresize = () => {
   viewport.height = window.innerHeight;
   camera.aspect = viewport.width / viewport.height;
   camera.updateProjectionMatrix();
-
   renderer.setSize(viewport.width, viewport.height);
-
   renderer.render(scene, camera); //il faut le mettre à chaque fois qu'il y a un nouveau parametre, comm le resize
 };
 
@@ -249,47 +240,45 @@ loader.load("/models/panneau.glb",(gltf) =>{
   panneau = gltf.scene;
   scene.add(panneau);
   panneau.position.set(0,0,-1)
-
   renderer.render(scene, camera);
-
-
 
 //recuperer les elements de la scene
   panneau.traverse((child) => {
-    coffeRecepies.push(child);
-
+    
     if (child.name === "INDIAN_TEXT") {
       indianCoffeClickable = child;
+      coffeRecepies.push(   indianCoffeClickable);
     }
 
     if (child.name === "BRITISH_TEXT") {
       britishTeaClickable = child;
+      coffeRecepies.push(britishTeaClickable);
     }
 
     if (child.name === "FRENCH_TEXT") {
       frenchChocolateClickable = child;
+      coffeRecepies.push(frenchChocolateClickable);
     }
 
     if (child.name === "MEXICAN_TEXT") {
       mexicanExpressoClickable = child;
+      coffeRecepies.push(mexicanExpressoClickable);
     }
 
     if (child.name === "ITALIAN_TEXT") {
      italianRistrettoClickable = child;
+     coffeRecepies.push(italianRistrettoClickable);
     }
 
     if (child.name === "NORWEGIAN_TEXT") {
       norwegianLatteClickable = child;
+      coffeRecepies.push(norwegianLatteClickable);
     }
 
   });
 console.log(coffeRecepies,"coffe recepies");
 
-
-
-
 })
-
 
 /*
 -------------------------------------------------------------------------------------------------------------------------
@@ -335,8 +324,6 @@ const textPlane = new THREE.Mesh(
 scene.add(textPlane);
 textPlane.position.set(0.5, 0.5, 0);
 textPlane.rotateY(Math.PI/2)
-
-
 let typedText = "";
 
 function updateText() {
@@ -355,8 +342,6 @@ function updateText() {
 
   textTexture.needsUpdate = true;
 }
-
-
 
 window.addEventListener("keydown", (e) => {
   if (currentStep !== 2) return;
@@ -384,9 +369,6 @@ window.addEventListener("keydown", (e) => {
 // scene.add(fontGeometry)
 
 
-
-
-
 /*
 -------------------------------------------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------------------------------------------
@@ -411,7 +393,6 @@ world.addBody(groundBody);
 //groundBody.quaternion.setFromEuler(-Math.PI/2,0,0)
 
 const timeStep = 1 / 60;
-
 const coffeBeanPhysMat = new CANNON.Material();
 const coffeBeanBody = new CANNON.Body({
   mass: 10,
@@ -431,11 +412,9 @@ RAYCASTER AU HOVER
 -------------------------------------------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------------------------------------------
  */
-
 const mouse = new THREE.Vector2(10, 10);
 const raycaster = new THREE.Raycaster(undefined, undefined);
 let hovered = null;
-
 window.addEventListener("pointermove", (event) => {
   mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
   mouse.y = -(event.clientY / window.innerHeight) * 2 + 1;
@@ -443,27 +422,45 @@ window.addEventListener("pointermove", (event) => {
 /*
 -------------------------------------------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------------------------------------------
-ETAPE 1 ==> selection
+ETAPE 1 ==> selection sac
 -------------------------------------------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------------------------------------------
  */
 
 window.addEventListener("click", () => {
-  if (currentStep !== 1) return; // ==> si l'etape n'est pas 1, arrete la fonction
-
+  if (currentStep !== 0) return; // ==> si l'etape n'est pas 1, arrete la fonction
   raycaster.setFromCamera(mouse, camera);
-
   const hits = raycaster.intersectObjects(craftBags, true);
   if (hits.length > 0) {
     const selectedCraftBag = hits[0].object;
-
     console.log("sac selectionné :", selectedCraftBag);
     //selectedCraftBag.position.set(selectedCraftBag.userData.endPos)
     console.log(currentStep);
-
     changeStep();
   }
 });
+
+/*
+-------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------
+ETAPE 2 ==> selection recette
+-------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------
+ */
+
+window.addEventListener("click",()=> {
+if( currentStep !==1) return;
+  raycaster.setFromCamera(mouse, camera);
+  const recepieHits = raycaster.intersectObjects(coffeRecepies, true);
+  if(recepieHits.length>0){
+    const selectedRecepie = recepieHits[0].object;
+    console.log("recette sélectionnée", selectedRecepie);
+    console.log(currentStep);
+    changeStep()
+  }
+})
+
+
 
 /*
 -------------------------------------------------------------------------------------------------------------------------
@@ -509,7 +506,6 @@ function setCraftBagEndPos(craftBag) {
 }
 
 function getCraftBag(object) {
-
   while (object && !craftBags.includes(object)) {
     object = object.parent;
   }
@@ -518,32 +514,23 @@ function getCraftBag(object) {
 }
 
 function animate(time) {
-
   world.step(timeStep);
 
   raycaster.setFromCamera(mouse, camera);
-
   const hits = raycaster.intersectObjects(craftBags, true);
-
   hovered = hits.length > 0
     ? getCraftBag(hits[0].object)
     : null;
-
     for (const craftBag of craftBags) {
-
       if (!craftBag.userData.initPos || !craftBag.userData.endPos) {
         continue;
       }
-    
       const target = hovered === craftBag
         ? craftBag.userData.endPos
         : craftBag.userData.initPos;
-    
       craftBag.position.lerp(target, 0.25);
     
     }
-
-
 
 // ------- LES GRAINS DE CAFÉ QUI TOMBENT À LEUR APPARITION ------------- Attzention, si je peux, changer avec de la physique
 
@@ -558,12 +545,10 @@ function animate(time) {
     }
 
   controls.update();
-
   renderer.render(scene, camera);
 }
 
 //RENDERER
 
 renderer.setAnimationLoop(animate);
-
 renderer.render(scene, camera);
