@@ -14,8 +14,9 @@ let britishTeaClickable, indianCoffeClickable,frenchChocolateClickable,norwegian
 let coffeRecepies=[];
 let coffeBeanBodies = [];
 let coffeBeanMeshes = [];
+let recepieHitboxMeshes = [];
 let craftBags = [];
-let currentStep = 1;
+let currentStep = 0;
 let selectedCraftBag;
 let craftBagNewPos = new Vector3(0, 0, 0);
 const testTextLog = document.getElementById("log");
@@ -166,9 +167,7 @@ loader.load("/models/sac_cafe_craft.glb", (gltf) => {
   craftBags.push(craftBag1);
   renderer.render(scene, camera);
 });
-
 //sac de café n°2
-
 loader.load("/models/sac_cafe_craft.glb", (gltf) => {
   craftBag2 = gltf.scene;
   craftBag2.name = "craft-bag-2";
@@ -184,7 +183,6 @@ loader.load("/models/sac_cafe_craft.glb", (gltf) => {
   craftBags.push(craftBag3);
   renderer.render(scene, camera);
 });
-
 //sac de café n°4
 loader.load("/models/sac_cafe_craft.glb", (gltf) => {
   craftBag4 = gltf.scene;
@@ -193,7 +191,6 @@ loader.load("/models/sac_cafe_craft.glb", (gltf) => {
   craftBags.push(craftBag4);
   renderer.render(scene, camera);
 });
-
 //sac de café n°5
 loader.load("/models/sac_cafe_craft.glb", (gltf) => {
   craftBag5 = gltf.scene;
@@ -202,7 +199,6 @@ loader.load("/models/sac_cafe_craft.glb", (gltf) => {
   craftBags.push(craftBag5);
   renderer.render(scene, camera);
 });
-
 //sac de café n°6
 loader.load("/models/sac_cafe_craft.glb", (gltf) => {
   craftBag6 = gltf.scene;
@@ -211,7 +207,6 @@ loader.load("/models/sac_cafe_craft.glb", (gltf) => {
   craftBags.push(craftBag6);
   renderer.render(scene, camera);
 });
-
 // pour regler les positions de base apres le load des modeles
 
 manager.onLoad = () => {
@@ -247,36 +242,96 @@ loader.load("/models/panneau.glb",(gltf) =>{
     
     if (child.name === "INDIAN_TEXT") {
       indianCoffeClickable = child;
+
+      const recepieHitboxGeometry = new THREE.BoxGeometry(12, 0.25, 2); // Larger bounds
+     const recepieHitboxMaterial = new THREE.MeshBasicMaterial({ visible: false });
+    const recepieHitboxMesh = new THREE.Mesh(recepieHitboxGeometry, recepieHitboxMaterial);
+    recepieHitboxMesh.userData.targetMesh = child;
+    recepieHitboxMesh.position.set(5, 0, 0); // Shift origin to the left of the plane
+    child.add(recepieHitboxMesh);
+
+    recepieHitboxMeshes.push(recepieHitboxMesh);
+
       coffeRecepies.push(   indianCoffeClickable);
     }
 
     if (child.name === "BRITISH_TEXT") {
       britishTeaClickable = child;
+
+      const recepieHitboxGeometry = new THREE.BoxGeometry(12, 0.25, 2); // Larger bounds
+     const recepieHitboxMaterial = new THREE.MeshBasicMaterial({ visible: false });
+    const recepieHitboxMesh = new THREE.Mesh(recepieHitboxGeometry, recepieHitboxMaterial);
+    recepieHitboxMesh.userData.targetMesh = child;
+    recepieHitboxMesh.position.set(5, 0, 0); // Shift origin to the left of the plane
+    child.add(recepieHitboxMesh);
+
+    recepieHitboxMeshes.push(recepieHitboxMesh);
+
       coffeRecepies.push(britishTeaClickable);
     }
 
     if (child.name === "FRENCH_TEXT") {
       frenchChocolateClickable = child;
+
+      const recepieHitboxGeometry = new THREE.BoxGeometry(12, 0.25, 2); // Larger bounds
+     const recepieHitboxMaterial = new THREE.MeshBasicMaterial({ visible: false });
+    const recepieHitboxMesh = new THREE.Mesh(recepieHitboxGeometry, recepieHitboxMaterial);
+    recepieHitboxMesh.userData.targetMesh = child;
+    recepieHitboxMesh.position.set(5, 0, 0); // Shift origin to the left of the plane
+    child.add(recepieHitboxMesh);
+
+    recepieHitboxMeshes.push(recepieHitboxMesh);
+
       coffeRecepies.push(frenchChocolateClickable);
     }
 
     if (child.name === "MEXICAN_TEXT") {
       mexicanExpressoClickable = child;
+
+      const recepieHitboxGeometry = new THREE.BoxGeometry(12, 0.25, 2); // Larger bounds
+     const recepieHitboxMaterial = new THREE.MeshBasicMaterial({ visible: false });
+    const recepieHitboxMesh = new THREE.Mesh(recepieHitboxGeometry, recepieHitboxMaterial);
+    recepieHitboxMesh.userData.targetMesh = child;
+    recepieHitboxMesh.position.set(5, 0, 0); // Shift origin to the left of the plane
+    child.add(recepieHitboxMesh);
+
+    recepieHitboxMeshes.push(recepieHitboxMesh);
+
       coffeRecepies.push(mexicanExpressoClickable);
     }
 
     if (child.name === "ITALIAN_TEXT") {
      italianRistrettoClickable = child;
+
+     const recepieHitboxGeometry = new THREE.BoxGeometry(12, 0.25, 2); // Larger bounds
+     const recepieHitboxMaterial = new THREE.MeshBasicMaterial({ visible: false });
+    const recepieHitboxMesh = new THREE.Mesh(recepieHitboxGeometry, recepieHitboxMaterial);
+    recepieHitboxMesh.userData.targetMesh = child;
+    recepieHitboxMesh.position.set(5, 0, 0); // Shift origin to the left of the plane
+    child.add(recepieHitboxMesh);
+
+    recepieHitboxMeshes.push(recepieHitboxMesh);
+
      coffeRecepies.push(italianRistrettoClickable);
     }
 
     if (child.name === "NORWEGIAN_TEXT") {
       norwegianLatteClickable = child;
+
+        const recepieHitboxGeometry = new THREE.BoxGeometry(12, 0.25, 2); // Larger bounds
+        const recepieHitboxMaterial = new THREE.MeshBasicMaterial({ visible: false });
+        const recepieHitboxMesh = new THREE.Mesh(recepieHitboxGeometry, recepieHitboxMaterial);
+        recepieHitboxMesh.userData.targetMesh = child;
+        recepieHitboxMesh.position.set(5, 0, 0); // Shift origin to the left of the plane
+        child.add(recepieHitboxMesh);
+        recepieHitboxMeshes.push(recepieHitboxMesh);
+
+
       coffeRecepies.push(norwegianLatteClickable);
     }
 
   });
-console.log(coffeRecepies,"coffe recepies");
+//console.log(coffeRecepies,"coffe recepies ");
 
 })
 
@@ -432,9 +487,8 @@ window.addEventListener("click", () => {
   raycaster.setFromCamera(mouse, camera);
   const hits = raycaster.intersectObjects(craftBags, true);
   if (hits.length > 0) {
-    const selectedCraftBag = hits[0].object;
+    selectedCraftBag = getCraftBag(hits[0].object);
     console.log("sac selectionné :", selectedCraftBag);
-    //selectedCraftBag.position.set(selectedCraftBag.userData.endPos)
     console.log(currentStep);
     changeStep();
   }
@@ -448,17 +502,21 @@ ETAPE 2 ==> selection recette
 -------------------------------------------------------------------------------------------------------------------------
  */
 
-window.addEventListener("click",()=> {
-if( currentStep !==1) return;
+window.addEventListener("click", () => {
+  if (currentStep !== 1) return;
   raycaster.setFromCamera(mouse, camera);
-  const recepieHits = raycaster.intersectObjects(coffeRecepies, true);
-  if(recepieHits.length>0){
-    const selectedRecepie = recepieHits[0].object;
-    console.log("recette sélectionnée", selectedRecepie);
+  const recepieHits = raycaster.intersectObjects(recepieHitboxMeshes, true);
+  if (recepieHits.length > 0) {
+    console.log(recepieHitboxMeshes,"coffe recepies ");
+    const selectedRecepie = recepieHits[0].object.parent;
+
+    console.log("recette sélectionnée : ", selectedRecepie);
     console.log(currentStep);
-    changeStep()
+
+    selectedRecepie.position.x -= 0.01;
+    changeStep();
   }
-})
+});
 
 
 
@@ -534,13 +592,13 @@ function animate(time) {
 
 // ------- LES GRAINS DE CAFÉ QUI TOMBENT À LEUR APPARITION ------------- Attzention, si je peux, changer avec de la physique
 
-    if (currentStep === 2) {
+    if (currentStep === 2 ) {
       for (let i = 0; i < coffeBeanBodies.length; i++) {
-        if (currentStep !== 2) return;
-        coffeBeanMeshes[i].position.y = THREE.MathUtils.lerp( coffeBeanMeshes[i].position.y, 0, 0.06);
+      if (currentStep !== 2) return;
+      coffeBeanMeshes[i].position.y = THREE.MathUtils.lerp(coffeBeanMeshes[i].position.y, 0, 0.06);
 
-        //coffeBeanMeshes[i].position.copy(coffeBeanBodies[i].position);
-        //  coffeBeanMeshes[i].quaternion.copy(coffeBeanBodies[i].quaternion);
+      //coffeBeanMeshes[i].position.copy(coffeBeanBodies[i].position);
+      //coffeBeanMeshes[i].quaternion.copy(coffeBeanBodies[i].quaternion);
       }
     }
 
