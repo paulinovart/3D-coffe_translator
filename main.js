@@ -16,7 +16,7 @@ let coffeBeanBodies = [];
 let coffeBeanMeshes = [];
 let recepieHitboxMeshes = [];
 let craftBags = [];
-let currentStep = 0;
+let currentStep = 2;
 let selectedCraftBag;
 let craftBagNewPos = new Vector3(0, 0, 0);
 const testTextLog = document.getElementById("log");
@@ -116,6 +116,22 @@ window.onresize = () => {
   renderer.render(scene, camera); //il faut le mettre à chaque fois qu'il y a un nouveau parametre, comm le resize
 };
 
+
+
+
+
+
+const hdrLoader = new HDRLoader();
+hdrLoader.load('/textures/image_envmap.hdr', (texture) => {
+  texture.mapping = THREE.EquirectangularReflectionMapping;
+  scene.environment = texture; // éclairage + reflets globaux
+  scene.environmentIntensity = 1.0; // dispo depuis r163
+   scene.background = texture; // optionnel si tu veux le voir en fond
+});
+
+
+
+
 /*
 -------------------------------------------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------------------------------------------
@@ -210,12 +226,12 @@ loader.load("/models/sac_cafe_craft.glb", (gltf) => {
 // pour regler les positions de base apres le load des modeles
 
 manager.onLoad = () => {
-  craftBag1.position.set(0, 0, 0);
-  craftBag2.position.set(0, 0, 0.3);
-  craftBag3.position.set(0, 0, 0.6);
-  craftBag4.position.set(0, 0.5, 0);
-  craftBag5.position.set(0, 0.5, 0.3);
-  craftBag6.position.set(0, 0.5, 0.6);
+  craftBag1.position.set(-1, 0.5, 1);
+  craftBag2.position.set(-1, 0.5, 1.3);
+  craftBag3.position.set(-1, 0.5, 1.6);
+  craftBag4.position.set(-1, 1, 1);
+  craftBag5.position.set(-1, 1, 1.3);
+  craftBag6.position.set(-1, 1, 1.6);
 
   for (const craftBag of craftBags) {
     craftBag.userData.initPos = craftBag.position.clone();
@@ -234,7 +250,7 @@ CHARGEMENT MODELE PANNEAU ET RECUP DES NOMS
 loader.load("/models/panneau.glb",(gltf) =>{
   panneau = gltf.scene;
   scene.add(panneau);
-  panneau.position.set(0,0,-1)
+  panneau.position.set(-1,1,-1)
   renderer.render(scene, camera);
 
 //recuperer les elements de la scene
@@ -347,6 +363,36 @@ loader.load("/models/coffee_bean.glb", (gltf) => {
   coffeBean = gltf.scene;
 });
 
+
+/*
+-------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------
+CHARGEMENT MODELE MACHINE A CAFE
+-------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------
+*/
+
+
+loader.load("/models/coffe_machine.glb", (gltf)=> {
+  //console.log(gltf.scene)
+  let coffeMachine = gltf.scene;
+
+console.log(coffeMachine)
+  coffeMachine.traverse((child) => {
+
+
+  })
+
+
+
+
+
+  scene.add(coffeMachine);
+  coffeMachine.position.set(0,0,0)
+  coffeMachine.scale.set(0.2, 0.2, 0.2);
+  renderer.render(scene, camera);
+})
+
 /*
 -------------------------------------------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------------------------------------------
@@ -361,6 +407,7 @@ TEXTE SUR LE POSTIT
 const postitTextCanvas = document.createElement("canvas");
 postitTextCanvas.width = 1020;
 postitTextCanvas.height = 250;
+
 
 const ctx = postitTextCanvas.getContext("2d");
 
@@ -377,13 +424,12 @@ const textPlane = new THREE.Mesh(
 );
 
 scene.add(textPlane);
-textPlane.position.set(0.5, 0.5, 0);
+textPlane.position.set(0.5, 0.5, 0.5);
 textPlane.rotateY(Math.PI/2)
 let typedText = "";
 
 function updateText() {
   ctx.clearRect(0, 0, postitTextCanvas.width, postitTextCanvas.height);
-
   ctx.fillStyle = "white";
   ctx.font = "40px Arial";
   ctx.textAlign = "center";
@@ -403,7 +449,7 @@ window.addEventListener("keydown", (e) => {
   console.log("key pressed");
   console.log(coffeBeanMeshes);
   scene.add(coffeBean);
-  coffeBean.position.set(1, 1, 0);
+  coffeBean.position.set(0, 2, 0);
   coffeBean.scale.set(0.2, 0.2, 0.2);
   coffeBeanMeshes.push(coffeBean);
   //testTextLog.textContent += ` ${e.key}`;
@@ -595,7 +641,7 @@ function animate(time) {
     if (currentStep === 2 ) {
       for (let i = 0; i < coffeBeanBodies.length; i++) {
       if (currentStep !== 2) return;
-      coffeBeanMeshes[i].position.y = THREE.MathUtils.lerp(coffeBeanMeshes[i].position.y, 0, 0.06);
+      coffeBeanMeshes[i].position.y = THREE.MathUtils.lerp(coffeBeanMeshes[i].position.y, 0, 0.02);
 
       //coffeBeanMeshes[i].position.copy(coffeBeanBodies[i].position);
       //coffeBeanMeshes[i].quaternion.copy(coffeBeanBodies[i].quaternion);
