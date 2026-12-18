@@ -223,12 +223,12 @@ loader.load("/models/sac_cafe_craft.glb", (gltf) => {
 // pour regler les positions de base apres le load des modeles
 
 manager.onLoad = () => {
-  craftBag1.position.set(-1, 0.5, 1);
-  craftBag2.position.set(-1, 0.5, 1.3);
-  craftBag3.position.set(-1, 0.5, 1.6);
-  craftBag4.position.set(-1, 1, 1);
-  craftBag5.position.set(-1, 1, 1.3);
-  craftBag6.position.set(-1, 1, 1.6);
+  craftBag1.position.set(0.05, 0, 0.5);
+  craftBag2.position.set(0.05, 0, 0.8);
+  craftBag3.position.set(0.05, 0, 1.1);
+  craftBag4.position.set(-0.2, 0.2, 0.5);
+  craftBag5.position.set(-0.2, 0.2, 0.8);
+  craftBag6.position.set(-0.2, 0.2, 1.1);
 
   for (const craftBag of craftBags) {
     craftBag.userData.initPos = craftBag.position.clone();
