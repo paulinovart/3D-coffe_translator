@@ -7,9 +7,10 @@ import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 import { TextGeometry } from "three/addons/geometries/TextGeometry.js";
 import { FontLoader } from "three/addons/loaders/FontLoader.js";
 import { Vector3 } from "three";
+import { CoffeeBean } from "./CoffeeBean";
 
 let craftBag1, craftBag2, craftBag3, craftBag4, craftBag5, craftBag6;
-let coffeBean, panneau, coffeButton;
+let coffeBean, coffeeBeanModel, panneau, coffeButton;
 let britishTeaClickable,
   indianCoffeClickable,
   frenchChocolateClickable,
@@ -21,7 +22,7 @@ let coffeBeanBodies = [];
 let coffeBeanMeshes = [];
 let recepieHitboxMeshes = [];
 let craftBags = [];
-let currentStep = 0;
+let currentStep = 2;
 let selectedCraftBag;
 let craftBagNewPos = new Vector3(0, 0, 0);
 const testTextLog = document.getElementById("log");
@@ -44,7 +45,7 @@ const camera = new THREE.PerspectiveCamera(
   0.2, // plan de clip proche (near)  ==> à quel point on voit loin ou proche dans une scene
   1000 // plan de clip loin(far)
 );
-camera.position.set(2, 0, 0);
+camera.position.set(1.7, 0.5, 0);
 scene.add(camera);
 
 /*
@@ -59,6 +60,7 @@ const ambLight = new THREE.AmbientLight(0xffffff, 1);
 const dirLight = new THREE.DirectionalLight(0xffffff, 1);
 dirLight.position.set(2, 1, 0);
 dirLight.target.position.set(0, 0, 0);
+//camera.lookAt
 dirLight.castShadow = true;
 ambLight.castShadow = true;
 scene.add(ambLight, dirLight);
@@ -247,7 +249,7 @@ CHARGEMENT MODELE PANNEAU ET RECUP DES NOMS
 loader.load("/models/panneau.glb", (gltf) => {
   panneau = gltf.scene;
   scene.add(panneau);
-  panneau.position.set(-1, 1, -1);
+  panneau.position.set(-1, 0.5, -1);
   renderer.render(scene, camera);
 
   //recuperer les elements de la scene
@@ -266,11 +268,11 @@ loader.load("/models/panneau.glb", (gltf) => {
       );
       recepieHitboxMesh.userData.targetMesh = child;
       recepieHitboxMesh.position.set(5, 1, 0); // Shift origin to the left of the plane
- child.add(recepieHitboxMesh);
+      child.add(recepieHitboxMesh);
 
-recepieHitboxMeshes.push(recepieHitboxMesh);
+      recepieHitboxMeshes.push(recepieHitboxMesh);
 
- coffeRecepies.push(indianCoffeClickable);
+      coffeRecepies.push(indianCoffeClickable);
     }
 
     if (child.name === "BRITISH_TEXT") {
@@ -384,7 +386,7 @@ CHARGEMENT MODELES GRAIN CAFE
 */
 
 loader.load("/models/coffee_bean.glb", (gltf) => {
-  coffeBean = gltf.scene;
+  coffeeBeanModel = gltf.scene;
 });
 
 /*
@@ -413,9 +415,6 @@ loader.load("/models/coffe_machine.glb", (gltf) => {
   renderer.render(scene, camera);
 });
 
-
-
-
 /*
 -------------------------------------------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------------------------------------------
@@ -424,19 +423,12 @@ CHARGEMENT MODELE COMPTOIR
 -------------------------------------------------------------------------------------------------------------------------
 */
 
-
-
-
 loader.load("/models/counter1.glb", (gltf) => {
-let counter1  = gltf.scene
-scene.add(counter1);
-renderer.render(scene, camera);
-counter1.position.set(-1,-0.63,0)
-})
-
-
-
-
+  let counter1 = gltf.scene;
+  scene.add(counter1);
+  renderer.render(scene, camera);
+  counter1.position.set(-1, -0.63, 0);
+});
 
 /*
 -------------------------------------------------------------------------------------------------------------------------
@@ -490,12 +482,11 @@ function updateText() {
 
 window.addEventListener("keydown", (e) => {
   if (currentStep !== 2) return;
-  console.log("key pressed");
+  console.log(coffeeBeanModel);
+  const coffeBeanMesh = new CoffeeBean(coffeeBeanModel, scene);
   console.log(coffeBeanMeshes);
-  scene.add(coffeBean);
-  coffeBean.position.set(0, 2, 0);
-  coffeBean.scale.set(0.2, 0.2, 0.2);
-  coffeBeanMeshes.push(coffeBean);
+
+  coffeBeanMeshes.push(coffeBeanMesh);
   //testTextLog.textContent += ` ${e.key}`;
   console.log(e.key);
   typedText += e.key;
@@ -624,18 +615,16 @@ window.addEventListener("click", () => {
   if (buttonHits.length > 0) {
     const buttonClicked = buttonHits[0].object;
     if (buttonClicked.name === "Cylinder011") {
-
-      console.log("clic bouton",coffeButton)
-      coffeButton.position.x = coffeButton.position.x - 0.05
+      console.log("clic bouton", coffeButton);
+      coffeButton.position.x = coffeButton.position.x - 0.05;
 
       changeStep();
-
     }
     console.log(currentStep);
   }
 });
 
-coffeButton
+coffeButton;
 
 /*
 -------------------------------------------------------------------------------------------------------------------------
@@ -708,20 +697,6 @@ function animate(time) {
   }
 
   // ------- LES GRAINS DE CAFÉ QUI TOMBENT À LEUR APPARITION ------------- Attzention, si je peux, changer avec de la physique
-
-  if (currentStep === 2  ) {
-    for (let i = 0; i < coffeBeanBodies.length; i++) {
-       if (currentStep !== 2) return;
-      coffeBeanMeshes[i].position.y = THREE.MathUtils.lerp(
-        coffeBeanMeshes[i].position.y,
-        0,
-        0.03
-      );
-
-      //coffeBeanMeshes[i].position.copy(coffeBeanBodies[i].position);
-      //coffeBeanMeshes[i].quaternion.copy(coffeBeanBodies[i].quaternion);
-    }
-  }
 
   controls.update();
   renderer.render(scene, camera);
