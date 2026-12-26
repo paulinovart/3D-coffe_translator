@@ -249,7 +249,8 @@ CHARGEMENT MODELE PANNEAU ET RECUP DES NOMS
 loader.load("/models/panneau.glb", (gltf) => {
   panneau = gltf.scene;
   scene.add(panneau);
-  panneau.position.set(-1, 0.5, -1);
+  panneau.position.set(0, 0.3, -0.8);
+  panneau.scale.set(0.5, 0.5, 0.5);
   renderer.render(scene, camera);
 
   //recuperer les elements de la scene
@@ -410,8 +411,8 @@ loader.load("/models/coffeemachine_onofff.glb", (gltf) => {
   });
 
   scene.add(coffeMachine);
-  coffeMachine.position.set(0, 0, 0);
-  //coffeMachine.scale.set(0.14, 0.14, 0.14);
+  coffeMachine.position.set(-0.9, 0, 0);
+  coffeMachine.scale.set(0.9, 0.9, 0.9);
   renderer.render(scene, camera);
 });
 
@@ -430,6 +431,39 @@ loader.load("/models/counter1.glb", (gltf) => {
   counter1.position.set(-1, -0.63, 0);
 });
 
+
+/*
+-------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------
+CHARGEMENT MODELE POSTIT
+-------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------
+*/
+loader.load("/models/postit.glb", (gltf) => {
+  let postit_holder = gltf.scene;
+  scene.add(postit_holder);
+  renderer.render(scene, camera);
+  postit_holder.position.set(-1, -0.63, 0);
+});
+
+
+
+
+/*
+-------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------
+CHARGEMENT MODELE BACKGROUND
+-------------------------------------------------------------------------------------------------------------------------
+-------------------------------------------------------------------------------------------------------------------------
+*/
+
+loader.load("/models/background.glb", (gltf) => {
+  let background = gltf.scene;
+  scene.add(background);
+  renderer.render(scene, camera);
+  background.position.set(-1, -0.65, 0);
+});
+
 /*
 -------------------------------------------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------------------------------------------
@@ -442,15 +476,15 @@ TEXTE SUR LE POSTIT
 
 //texte
 const postitTextCanvas = document.createElement("canvas");
-postitTextCanvas.width = 1020;
-postitTextCanvas.height = 250;
+postitTextCanvas.width = 300;
+postitTextCanvas.height = 300;
 
 const ctx = postitTextCanvas.getContext("2d");
 
 const textTexture = new THREE.CanvasTexture(postitTextCanvas);
 
 const textPlane = new THREE.Mesh(
-  new THREE.PlaneGeometry(1, 0.25),
+  new THREE.PlaneGeometry(0.30, 0.30),
   new THREE.MeshBasicMaterial({
     color: 0x000000,
     map: textTexture,
@@ -460,22 +494,28 @@ const textPlane = new THREE.Mesh(
 );
 
 scene.add(textPlane);
-textPlane.position.set(0.5, 0.5, 0.5);
-textPlane.rotateY(Math.PI / 2);
+textPlane.position.set(0.42, 0.158, 0.5);//( profondeur ; hauteur ; gauche droite)
+textPlane.rotateY(THREE.MathUtils.degToRad(109));
+textPlane.rotateX(THREE.MathUtils.degToRad(-15));
 let typedText = "";
 
 function updateText() {
   ctx.clearRect(0, 0, postitTextCanvas.width, postitTextCanvas.height);
   ctx.fillStyle = "white";
-  ctx.font = "40px Arial";
-  ctx.textAlign = "center";
+  ctx.font = "20px Arial";
+  ctx.textAlign = "left";
   ctx.textBaseline = "middle";
 
-  ctx.fillText(
-    typedText,
-    postitTextCanvas.width / 2,
-    postitTextCanvas.height / 2
-  );
+  const formattedText = typedText.replace(/(.{10})/g, "$1\n");
+  const lines = formattedText.split("\n");
+  const lineHeight = 24;
+  lines.forEach((line, index) => {
+    ctx.fillText(
+      line,
+      postitTextCanvas.width / 2,
+      postitTextCanvas.height / 2 + index * lineHeight
+    );
+  });
 
   textTexture.needsUpdate = true;
 }
