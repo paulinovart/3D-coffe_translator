@@ -411,7 +411,7 @@ loader.load("/models/coffeemachine_onofff.glb", (gltf) => {
 
   scene.add(coffeMachine);
   coffeMachine.position.set(0, 0, 0);
-  coffeMachine.scale.set(0.14, 0.14, 0.14);
+  //coffeMachine.scale.set(0.14, 0.14, 0.14);
   renderer.render(scene, camera);
 });
 
