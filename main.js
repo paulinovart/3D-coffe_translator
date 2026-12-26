@@ -397,7 +397,7 @@ CHARGEMENT MODELE MACHINE A CAFE
 -------------------------------------------------------------------------------------------------------------------------
 */
 
-loader.load("/models/coffe_machine.glb", (gltf) => {
+loader.load("/models/coffeemachine_onofff.glb", (gltf) => {
   //console.log(gltf.scene)
   let coffeMachine = gltf.scene;
 
