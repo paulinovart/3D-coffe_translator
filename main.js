@@ -22,7 +22,7 @@ let coffeBeanBodies = [];
 let coffeBeanMeshes = [];
 let recepieHitboxMeshes = [];
 let craftBags = [];
-let currentStep = 2;
+let currentStep = 0;
 let selectedCraftBag;
 let craftBagNewPos = new Vector3(0, 0, 0);
 const testTextLog = document.getElementById("log");
