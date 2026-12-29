@@ -10,7 +10,7 @@ import { Vector3 } from "three";
 import { CoffeeBean } from "./CoffeeBean";
 
 let craftBag1, craftBag2, craftBag3, craftBag4, craftBag5, craftBag6;
-let coffeBean, coffeeBeanModel, panneau, coffeButton;
+let coffeBean, coffeeBeanModel, panneau, coffeButton,coffeButtonColor;
 let britishTeaClickable,
   indianCoffeClickable,
   frenchChocolateClickable,
@@ -405,9 +405,15 @@ loader.load("/models/coffeemachine_onofff.glb", (gltf) => {
   console.log(coffeMachine);
   coffeMachine.traverse((child) => {
     //Cylinder011
-    if (child.name === "Cylinder011") {
+    if (child.name === "Cylinder013") {
       coffeButton = child;
     } //rempklacer plus tard avec le nom du boutton on/off
+
+    if (child.name === "OnOff"){
+      coffeButtonColor = child;
+    }
+
+    //const redButtonMaterial = new THREE.MeshStandardMaterial({ color: 0xff0000 });
   });
 
   scene.add(coffeMachine);
@@ -528,10 +534,12 @@ window.addEventListener("keydown", (e) => {
 
   coffeBeanMeshes.push(coffeBeanMesh);
   //testTextLog.textContent += ` ${e.key}`;
-  console.log(e.key);
+  //console.log(e.key);
   typedText += e.key;
   updateText();
+
 });
+
 
 // const fontLoader = new FontLoader();
 // const font = await fontLoader.loadAsync( 'fonts/helvetiker_regular.typeface.json' );
@@ -654,12 +662,13 @@ window.addEventListener("click", () => {
 
   if (buttonHits.length > 0) {
     const buttonClicked = buttonHits[0].object;
-    if (buttonClicked.name === "Cylinder011") {
+    if (buttonClicked.name === "Cylinder013") {
       console.log("clic bouton", coffeButton);
-      coffeButton.position.x = coffeButton.position.x - 0.05;
-
+      coffeButton.position.x = coffeButton.position.x - 0.005;
+      coffeButtonColor.material = new THREE.MeshStandardMaterial({ color: 0xff2c2c });
       changeStep();
     }
+    console.log("typedText", typedText);
     console.log(currentStep);
   }
 });
@@ -700,6 +709,8 @@ ANIMATE
 -------------------------------------------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------------------------------------------
  */
+
+
 
 function setCraftBagEndPos(craftBag) {
   return new Vector3(
