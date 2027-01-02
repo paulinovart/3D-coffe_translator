@@ -8,6 +8,7 @@ import { TextGeometry } from "three/addons/geometries/TextGeometry.js";
 import { FontLoader } from "three/addons/loaders/FontLoader.js";
 import { Vector3 } from "three";
 import { CoffeeBean } from "./CoffeeBean";
+import { translate } from "./translation-api.js";
 
 let craftBag1, craftBag2, craftBag3, craftBag4, craftBag5, craftBag6;
 let coffeBean, coffeeBeanModel, panneau, coffeButton,coffeButtonColor;
@@ -24,6 +25,28 @@ let recepieHitboxMeshes = [];
 let craftBags = [];
 let currentStep = 0;
 let selectedCraftBag;
+//les langues associées aux sacs de café, à adapter selon les modeles
+const bagLanguages = {
+  "craft-bag-1": "fr",
+  "craft-bag-2": "fr",
+  "craft-bag-3": "fr",
+  "craft-bag-4": "fr",
+  "craft-bag-5": "fr",
+  "craft-bag-6": "fr",
+};
+const recipeLanguages = {
+  INDIAN_TEXT: "hi",
+  BRITISH_TEXT: "en",
+  FRENCH_TEXT: "fr",
+  MEXICAN_TEXT: "es",
+  ITALIAN_TEXT: "it",
+  NORWEGIAN_TEXT: "no",
+};
+let sourceLang, targetLang;
+let translatedText = "";
+
+
+
 let craftBagNewPos = new Vector3(0, 0, 0);
 const testTextLog = document.getElementById("log");
 const scene = new THREE.Scene(); // scene : comme le viewport ds blender
@@ -255,125 +278,27 @@ loader.load("/models/panneau.glb", (gltf) => {
 
   //recuperer les elements de la scene
   panneau.traverse((child) => {
-    if (child.name === "INDIAN_TEXT") {
-      indianCoffeClickable = child;
-
-      const recepieHitboxGeometry = new THREE.BoxGeometry(12, 0.25, 1.5); // Larger bounds
-      const recepieHitboxMaterial = new THREE.MeshBasicMaterial({
-        visible: false,
-        color: new THREE.Color(0xff0000),
-      });
-      const recepieHitboxMesh = new THREE.Mesh(
-        recepieHitboxGeometry,
-        recepieHitboxMaterial
-      );
-      recepieHitboxMesh.userData.targetMesh = child;
-      recepieHitboxMesh.position.set(5, 1, 0); // Shift origin to the left of the plane
-      child.add(recepieHitboxMesh);
-
-      recepieHitboxMeshes.push(recepieHitboxMesh);
-
-      coffeRecepies.push(indianCoffeClickable);
+    if (!(child.name in recipeLanguages)) return;
+    if (!child.isMesh) {
+      console.warn("pas un mesh :", child.name);
+      return;
     }
-
-    if (child.name === "BRITISH_TEXT") {
-      britishTeaClickable = child;
-
-      const recepieHitboxGeometry = new THREE.BoxGeometry(12, 0.25, 2); // Larger bounds
-      const recepieHitboxMaterial = new THREE.MeshBasicMaterial({
-        visible: false,
-      });
-      const recepieHitboxMesh = new THREE.Mesh(
-        recepieHitboxGeometry,
-        recepieHitboxMaterial
-      );
-      recepieHitboxMesh.userData.targetMesh = child;
-      recepieHitboxMesh.position.set(5, 0, 0); // Shift origin to the left of the plane
-      // child.add(recepieHitboxMesh);
-
-      // recepieHitboxMeshes.push(recepieHitboxMesh);
-
-      // coffeRecepies.push(britishTeaClickable);
-    }
-
-    if (child.name === "FRENCH_TEXT") {
-      frenchChocolateClickable = child;
-
-      const recepieHitboxGeometry = new THREE.BoxGeometry(12, 0.25, 2); // Larger bounds
-      const recepieHitboxMaterial = new THREE.MeshBasicMaterial({
-        visible: false,
-      });
-      const recepieHitboxMesh = new THREE.Mesh(
-        recepieHitboxGeometry,
-        recepieHitboxMaterial
-      );
-      recepieHitboxMesh.userData.targetMesh = child;
-      recepieHitboxMesh.position.set(5, 0, 0); // Shift origin to the left of the plane
-      // child.add(recepieHitboxMesh);
-
-      // recepieHitboxMeshes.push(recepieHitboxMesh);
-
-      // coffeRecepies.push(frenchChocolateClickable);
-    }
-
-    if (child.name === "MEXICAN_TEXT") {
-      mexicanExpressoClickable = child;
-
-      const recepieHitboxGeometry = new THREE.BoxGeometry(12, 0.25, 2); // Larger bounds
-      const recepieHitboxMaterial = new THREE.MeshBasicMaterial({
-        visible: false,
-      });
-      const recepieHitboxMesh = new THREE.Mesh(
-        recepieHitboxGeometry,
-        recepieHitboxMaterial
-      );
-      recepieHitboxMesh.userData.targetMesh = child;
-      recepieHitboxMesh.position.set(5, 0, 0); // Shift origin to the left of the plane
-      // child.add(recepieHitboxMesh);
-
-      // recepieHitboxMeshes.push(recepieHitboxMesh);
-
-      // coffeRecepies.push(mexicanExpressoClickable);
-    }
-
-    if (child.name === "ITALIAN_TEXT") {
-      italianRistrettoClickable = child;
-
-      const recepieHitboxGeometry = new THREE.BoxGeometry(12, 0.25, 2); // Larger bounds
-      const recepieHitboxMaterial = new THREE.MeshBasicMaterial({
-        visible: false,
-      });
-      const recepieHitboxMesh = new THREE.Mesh(
-        recepieHitboxGeometry,
-        recepieHitboxMaterial
-      );
-      recepieHitboxMesh.userData.targetMesh = child;
-      recepieHitboxMesh.position.set(5, 0, 0); // Shift origin to the left of the plane
-      // child.add(recepieHitboxMesh);
-
-      // recepieHitboxMeshes.push(recepieHitboxMesh);
-
-      // coffeRecepies.push(italianRistrettoClickable);
-    }
-
-    if (child.name === "NORWEGIAN_TEXT") {
-      norwegianLatteClickable = child;
-
-      const recepieHitboxGeometry = new THREE.BoxGeometry(12, 0.25, 2); // Larger bounds
-      const recepieHitboxMaterial = new THREE.MeshBasicMaterial({
-        visible: false,
-      });
-      const recepieHitboxMesh = new THREE.Mesh(
-        recepieHitboxGeometry,
-        recepieHitboxMaterial
-      );
-      recepieHitboxMesh.userData.targetMesh = child;
-      recepieHitboxMesh.position.set(5, 0, 0); // Shift origin to the left of the plane
-      child.add(recepieHitboxMesh);
-      recepieHitboxMeshes.push(recepieHitboxMesh);
-
-      coffeRecepies.push(norwegianLatteClickable);
-    }
+  
+    child.geometry.computeBoundingBox();
+    const size = child.geometry.boundingBox.getSize(new THREE.Vector3());
+    const center = child.geometry.boundingBox.getCenter(new THREE.Vector3());
+  
+    const hitbox = new THREE.Mesh(
+      new THREE.BoxGeometry(size.x + 0.5, size.y + 0.5, size.z + 0.5),
+      new THREE.MeshBasicMaterial({
+        color: 0xff0000,
+        wireframe: true,
+        visible: false, 
+      })
+    );
+    hitbox.position.copy(center); // centrée sur le texte
+    child.add(hitbox);
+    recepieHitboxMeshes.push(hitbox);
   });
   //console.log(coffeRecepies,"coffe recepies ");
 });
@@ -528,29 +453,21 @@ function updateText() {
 
 window.addEventListener("keydown", (e) => {
   if (currentStep !== 2) return;
-  console.log(coffeeBeanModel);
-  const coffeBeanMesh = new CoffeeBean(coffeeBeanModel, scene);
-  console.log(coffeBeanMeshes);
 
-  coffeBeanMeshes.push(coffeBeanMesh);
-  //testTextLog.textContent += ` ${e.key}`;
-  //console.log(e.key);
-  typedText += e.key;
+  if (e.key === "Backspace") {
+    typedText = typedText.slice(0, -1);
+  } else if (e.key.length === 1) {
+    typedText += e.key;
+    if (coffeeBeanModel) {
+      coffeBeanMeshes.push(new CoffeeBean(coffeeBeanModel, scene));
+    }
+  } else return;
+
   updateText();
-
 });
 
 
-// const fontLoader = new FontLoader();
-// const font = await fontLoader.loadAsync( 'fonts/helvetiker_regular.typeface.json' );
-// const fontGeometry = new TextGeometry( 'Hello three.js!', {
-// 	font: 'sans-serif',
-// 	size: 80,
-// 	depth: 5,
-// 	curveSegments: 12
-// } );
 
-// scene.add(fontGeometry)
 
 /*
 -------------------------------------------------------------------------------------------------------------------------
@@ -618,6 +535,8 @@ window.addEventListener("click", () => {
     selectedCraftBag = getCraftBag(hits[0].object);
     console.log("sac selectionné :", selectedCraftBag);
     console.log(currentStep);
+    sourceLang = bagLanguages[selectedCraftBag.name];
+    console.log("langue selectionnée :", sourceLang);
     changeStep();
   }
 });
@@ -642,8 +561,9 @@ window.addEventListener("click", () => {
 
     console.log("recette sélectionnée : ", selectedRecepie);
     console.log(currentStep);
-
     selectedRecepie.position.x -= 0.01;
+    targetLang = recipeLanguages[selectedRecepie.name];
+    console.log("langue de sortie sélectionnée : ", targetLang);
     changeStep();
   }
 });
@@ -655,7 +575,7 @@ ETAPE 3 ==> appui dur le boutton on/off
 -------------------------------------------------------------------------------------------------------------------------
 -------------------------------------------------------------------------------------------------------------------------
  */
-window.addEventListener("click", () => {
+window.addEventListener("click", async() => {
   if (currentStep !== 2) return; // ==> si l'etape n'est pas 2, arrete la fonction
   raycaster.setFromCamera(mouse, camera);
   const buttonHits = raycaster.intersectObjects(scene.children);
@@ -665,10 +585,20 @@ window.addEventListener("click", () => {
     if (buttonClicked.name === "Cylinder013") {
       console.log("clic bouton", coffeButton);
       coffeButton.position.x = coffeButton.position.x - 0.005;
-      coffeButtonColor.material = new THREE.MeshStandardMaterial({ color: 0xff2c2c });
+      coffeButtonColor.material = new THREE.MeshStandardMaterial({ color: 0x008000 });
+
+      if (typedText.trim()) {
+        try {
+          translatedText = await translate(typedText, sourceLang, targetLang);
+          console.log("traduction :", translatedText);
+        } catch (error) {
+          console.error(error);
+          translatedText = "";
+        }
+      }
       changeStep();
     }
-    console.log("typedText", typedText);
+   // console.log("typedText", typedText);
     console.log(currentStep);
   }
 });
